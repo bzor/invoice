@@ -1,6 +1,7 @@
 /**
  * Foreign-exchange rate lookup, snapshotted at a document's issue date.
- * Primary source: Frankfurter (ECB, free, no key). Fallback: exchangerate.host.
+ * Primary source: Frankfurter (ECB, free, no key). Fallback: the same ECB rates in the
+ * exchangerate.host response shape (api.exchangerate.host itself now requires an access key).
  * Returns the multiplier to convert `from` → `to`, or null if unavailable.
  */
 export async function getFxRate(
@@ -22,7 +23,7 @@ export async function getFxRate(
     // fall through to backup
   }
 
-  const backup = `https://api.exchangerate.host/${date}?base=${from}&symbols=${to}`;
+  const backup = `https://allratestoday.com/api/compat/exchangerate-host/${date}?base=${from}&symbols=${to}`;
   try {
     const res = await fetch(backup, { next: { revalidate: 86_400 } });
     if (res.ok) {
